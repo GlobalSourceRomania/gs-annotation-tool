@@ -1,0 +1,1877 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GlobalSource — Defect Annotation Tool</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  /* Core palette */
+  --navy:#0b1729;
+  --navy2:#111f35;
+  --navy3:#192d4d;
+  --navy4:#1e3960;
+  --blue:#1d6ef5;
+  --blue2:#2979ff;
+  --blue-light:#4d8ff7;
+  --blue-dim:rgba(29,110,245,0.12);
+  --accent:#f59e0b;
+  --accent-dim:rgba(245,158,11,0.12);
+  --ai:#7c3aed;
+  --ai-light:#8b5cf6;
+  --ai-bg:rgba(124,58,237,0.10);
+  /* Surfaces */
+  --surface:#ffffff;
+  --surface2:#f7f9fc;
+  --surface3:#eef2f8;
+  --border:#e3e9f2;
+  --border2:#cdd6e6;
+  /* Text */
+  --text:#0d1829;
+  --text2:#3d5278;
+  --text3:#8fa3c0;
+  /* Semantic */
+  --danger:#e53935;
+  --success:#16a34a;
+  --success-dim:rgba(22,163,74,0.10);
+  /* Font */
+  --sans:'Inter',-apple-system,'Segoe UI',Helvetica,Arial,sans-serif;
+  --mono:'JetBrains Mono','Fira Code','Courier New',monospace;
+  /* Shadows */
+  --shadow-sm:0 1px 3px rgba(11,23,41,0.08),0 1px 2px rgba(11,23,41,0.04);
+  --shadow-md:0 4px 12px rgba(11,23,41,0.10),0 2px 6px rgba(11,23,41,0.06);
+  --shadow-lg:0 12px 40px rgba(11,23,41,0.16),0 4px 16px rgba(11,23,41,0.08);
+  --shadow-xl:0 24px 64px rgba(11,23,41,0.24),0 8px 24px rgba(11,23,41,0.12);
+}
+
+body{
+  background:var(--surface2);
+  color:var(--text);
+  font-family:var(--sans);
+  font-size:13px;
+  height:100vh;
+  display:flex;
+  flex-direction:column;
+  overflow:hidden;
+  -webkit-font-smoothing:antialiased;
+}
+
+/* ═══════════════════════════════════════════
+   LOGIN
+═══════════════════════════════════════════ */
+#login-screen{
+  position:fixed;inset:0;
+  background:var(--navy);
+  display:flex;
+  align-items:stretch;
+  justify-content:center;
+  z-index:9999;
+  overflow:hidden;
+}
+
+/* Left brand panel */
+.login-brand{
+  width:420px;
+  background:linear-gradient(145deg,var(--navy2) 0%,var(--navy3) 60%,#1a4475 100%);
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  align-items:flex-start;
+  padding:60px 56px;
+  position:relative;
+  overflow:hidden;
+  flex-shrink:0;
+}
+.login-brand::before{
+  content:'';
+  position:absolute;
+  width:400px;height:400px;
+  background:radial-gradient(circle,rgba(29,110,245,0.18) 0%,transparent 70%);
+  top:-80px;right:-80px;
+  pointer-events:none;
+}
+.login-brand::after{
+  content:'';
+  position:absolute;
+  width:300px;height:300px;
+  background:radial-gradient(circle,rgba(124,58,237,0.12) 0%,transparent 70%);
+  bottom:-60px;left:-40px;
+  pointer-events:none;
+}
+.brand-logo{
+  display:flex;align-items:center;gap:14px;
+  margin-bottom:52px;
+  position:relative;z-index:1;
+}
+.brand-mark{
+  width:48px;height:48px;
+  background:linear-gradient(135deg,var(--blue) 0%,var(--blue2) 100%);
+  border-radius:12px;
+  display:flex;align-items:center;justify-content:center;
+  font-weight:800;font-size:18px;color:#fff;
+  letter-spacing:-0.5px;
+  box-shadow:0 4px 16px rgba(29,110,245,0.40);
+}
+.brand-text .name{
+  font-size:18px;font-weight:700;color:#fff;letter-spacing:-0.3px;
+}
+.brand-text .sub{
+  font-size:11px;color:rgba(255,255,255,0.45);
+  margin-top:2px;letter-spacing:0.04em;text-transform:uppercase;
+}
+.brand-headline{
+  font-size:28px;font-weight:700;color:#fff;
+  line-height:1.3;letter-spacing:-0.5px;
+  margin-bottom:16px;
+  position:relative;z-index:1;
+}
+.brand-headline span{color:var(--accent);}
+.brand-desc{
+  font-size:13px;color:rgba(255,255,255,0.5);
+  line-height:1.7;
+  position:relative;z-index:1;
+  max-width:280px;
+}
+.brand-features{
+  margin-top:36px;
+  display:flex;flex-direction:column;gap:12px;
+  position:relative;z-index:1;
+}
+.brand-feature{
+  display:flex;align-items:center;gap:10px;
+  font-size:12px;color:rgba(255,255,255,0.55);
+}
+.brand-feature-dot{
+  width:6px;height:6px;
+  border-radius:50%;
+  background:var(--accent);
+  flex-shrink:0;
+}
+.brand-footer{
+  margin-top:auto;
+  font-size:11px;color:rgba(255,255,255,0.25);
+  position:relative;z-index:1;
+}
+
+/* Right form panel */
+.login-form-panel{
+  flex:1;
+  display:flex;align-items:center;justify-content:center;
+  padding:40px;
+  background:var(--surface);
+}
+.login-card{
+  width:100%;max-width:380px;
+}
+.login-title{
+  font-size:22px;font-weight:700;color:var(--text);
+  letter-spacing:-0.4px;margin-bottom:6px;
+}
+.login-sub{
+  font-size:13px;color:var(--text3);
+  margin-bottom:32px;
+}
+.login-field{margin-bottom:16px;}
+.login-field label{
+  display:block;font-size:11px;font-weight:600;
+  color:var(--text2);letter-spacing:0.06em;
+  text-transform:uppercase;margin-bottom:6px;
+}
+.login-field input{
+  width:100%;
+  padding:11px 14px;
+  background:var(--surface2);
+  border:1.5px solid var(--border);
+  border-radius:8px;
+  font-family:var(--sans);font-size:14px;
+  color:var(--text);
+  outline:none;
+  transition:border-color .15s,background .15s,box-shadow .15s;
+}
+.login-field input:focus{
+  border-color:var(--blue);
+  background:var(--surface);
+  box-shadow:0 0 0 3px rgba(29,110,245,0.12);
+}
+#login-error{
+  font-size:12px;color:var(--danger);
+  margin-bottom:14px;min-height:16px;
+  display:none;padding:8px 12px;
+  background:rgba(229,57,53,0.08);
+  border-radius:6px;border:1px solid rgba(229,57,53,0.2);
+}
+.login-btn{
+  width:100%;padding:12px;
+  background:linear-gradient(135deg,var(--blue) 0%,var(--blue2) 100%);
+  border:none;border-radius:8px;
+  color:#fff;
+  font-family:var(--sans);font-size:14px;font-weight:600;
+  cursor:pointer;
+  box-shadow:0 4px 16px rgba(29,110,245,0.30);
+  transition:transform .1s,box-shadow .1s;
+  letter-spacing:-0.1px;
+}
+.login-btn:hover{
+  transform:translateY(-1px);
+  box-shadow:0 6px 20px rgba(29,110,245,0.38);
+}
+.login-btn:active{transform:translateY(0);}
+.login-footer{
+  text-align:center;margin-top:24px;
+  font-size:11px;color:var(--text3);
+}
+
+/* Responsive: stack on narrow screens */
+@media(max-width:768px){
+  .login-brand{display:none;}
+  .login-form-panel{padding:24px;}
+}
+
+/* ═══════════════════════════════════════════
+   APP SHELL
+═══════════════════════════════════════════ */
+#app{display:none;flex-direction:column;height:100vh;}
+
+/* ═══════════════════════════════════════════
+   TOP NAV
+═══════════════════════════════════════════ */
+#topnav{
+  height:54px;
+  background:var(--navy);
+  display:flex;align-items:center;
+  padding:0 12px;gap:0;
+  flex-shrink:0;
+  border-bottom:2px solid rgba(29,110,245,0.5);
+  position:relative;z-index:10;
+}
+
+.nav-logo{
+  display:flex;align-items:center;gap:10px;
+  margin-right:10px;flex-shrink:0;
+  text-decoration:none;
+}
+.nav-logo .gs-mark{
+  width:32px;height:32px;
+  background:linear-gradient(135deg,var(--blue) 0%,var(--blue2) 100%);
+  border-radius:8px;
+  display:flex;align-items:center;justify-content:center;
+  font-weight:800;font-size:13px;color:#fff;
+  flex-shrink:0;
+  box-shadow:0 2px 8px rgba(29,110,245,0.4);
+}
+.nav-logo-text .name{
+  font-size:13px;font-weight:700;color:#fff;letter-spacing:-0.2px;
+}
+.nav-logo-text .tool{
+  font-size:9px;color:var(--accent);
+  font-family:var(--mono);text-transform:uppercase;
+  letter-spacing:.06em;margin-top:1px;
+}
+
+.nav-sep{
+  width:1px;height:20px;
+  background:rgba(255,255,255,0.08);
+  margin:0 8px;flex-shrink:0;
+}
+
+#project-name-wrap{display:flex;align-items:center;gap:5px;}
+#project-name{
+  background:transparent;
+  border:1px solid transparent;
+  border-radius:6px;
+  color:#fff;
+  font-family:var(--sans);font-size:12px;font-weight:600;
+  padding:4px 8px;outline:none;
+  min-width:60px;max-width:160px;
+  transition:all .15s;
+}
+#project-name:hover{border-color:rgba(255,255,255,0.12);background:rgba(255,255,255,0.06);}
+#project-name:focus{border-color:var(--blue);background:rgba(255,255,255,0.08);}
+.edit-icon{color:rgba(255,255,255,0.3);font-size:10px;cursor:pointer;transition:color .1s;}
+.edit-icon:hover{color:var(--accent);}
+
+/* Nav buttons base */
+.nav-tool-btn{
+  display:flex;align-items:center;gap:5px;
+  padding:5px 10px;
+  border:1px solid rgba(255,255,255,0.10);
+  border-radius:6px;
+  background:rgba(255,255,255,0.04);
+  color:rgba(255,255,255,0.55);
+  font-family:var(--sans);font-size:11px;font-weight:500;
+  cursor:pointer;
+  transition:all .12s;
+  white-space:nowrap;
+  margin-right:3px;flex-shrink:0;
+}
+.nav-tool-btn:hover{
+  border-color:rgba(29,110,245,0.5);
+  color:#fff;
+  background:rgba(29,110,245,0.14);
+}
+.nav-tool-btn.active{
+  border-color:var(--blue);
+  color:var(--blue-light);
+  background:rgba(29,110,245,0.18);
+  box-shadow:0 0 0 1px rgba(29,110,245,0.2);
+}
+.nav-tool-btn svg{width:12px;height:12px;flex-shrink:0;}
+
+.nav-upload-btn{
+  display:flex;align-items:center;gap:5px;
+  padding:6px 12px;
+  border:1.5px solid var(--accent);
+  border-radius:6px;
+  background:var(--accent-dim);
+  color:var(--accent);
+  font-family:var(--sans);font-size:11px;font-weight:600;
+  cursor:pointer;transition:all .12s;
+  margin-right:3px;white-space:nowrap;flex-shrink:0;
+}
+.nav-upload-btn:hover{background:rgba(245,158,11,0.22);}
+
+.save-btn{
+  display:flex;align-items:center;gap:5px;
+  padding:5px 10px;
+  border:1px solid rgba(74,222,128,0.35);
+  border-radius:6px;
+  background:rgba(74,222,128,0.07);
+  color:#4ade80;
+  font-family:var(--sans);font-size:11px;font-weight:600;
+  cursor:pointer;white-space:nowrap;
+  margin-right:3px;flex-shrink:0;transition:all .12s;
+}
+.save-btn:hover{background:rgba(74,222,128,0.16);border-color:rgba(74,222,128,0.55);}
+
+.load-btn{
+  display:flex;align-items:center;gap:5px;
+  padding:5px 10px;
+  border:1px solid rgba(96,165,250,0.35);
+  border-radius:6px;
+  background:rgba(96,165,250,0.07);
+  color:#60a5fa;
+  font-family:var(--sans);font-size:11px;font-weight:600;
+  cursor:pointer;white-space:nowrap;
+  margin-right:3px;flex-shrink:0;transition:all .12s;
+}
+.load-btn:hover{background:rgba(96,165,250,0.16);border-color:rgba(96,165,250,0.55);}
+
+.ai-btn{
+  display:flex;align-items:center;gap:5px;
+  padding:6px 12px;
+  border:1.5px solid rgba(139,92,246,0.5);
+  border-radius:6px;
+  background:var(--ai-bg);
+  color:#a78bfa;
+  font-family:var(--sans);font-size:11px;font-weight:600;
+  cursor:pointer;transition:all .12s;
+  white-space:nowrap;flex-shrink:0;margin-right:3px;
+}
+.ai-btn:hover{background:rgba(124,58,237,0.20);color:#c4b5fd;border-color:var(--ai-light);}
+.ai-btn:disabled{opacity:.35;cursor:default;}
+.ai-btn.running{animation:pulse-ai 1.2s infinite;}
+@keyframes pulse-ai{0%,100%{opacity:1}50%{opacity:.5}}
+
+.ai-batch-btn{
+  display:flex;align-items:center;gap:5px;
+  padding:6px 12px;
+  border:1.5px solid rgba(109,40,217,0.45);
+  border-radius:6px;
+  background:rgba(109,40,217,0.10);
+  color:#c4b5fd;
+  font-family:var(--sans);font-size:11px;font-weight:600;
+  cursor:pointer;transition:all .12s;
+  white-space:nowrap;flex-shrink:0;margin-right:3px;
+}
+.ai-batch-btn:hover{background:rgba(109,40,217,0.22);border-color:rgba(109,40,217,0.7);}
+.ai-batch-btn:disabled{opacity:.35;cursor:default;}
+
+.nav-right{margin-left:auto;display:flex;align-items:center;gap:4px;flex-shrink:0;}
+
+.export-btn{
+  padding:6px 12px;
+  background:var(--blue);
+  border:none;border-radius:6px;
+  color:#fff;
+  font-family:var(--sans);font-size:11px;font-weight:600;
+  cursor:pointer;white-space:nowrap;
+  transition:background .1s;
+}
+.export-btn:hover{background:var(--blue2);}
+.export-btn:disabled{opacity:.35;cursor:default;}
+
+.export-all-btn{
+  padding:6px 12px;
+  background:var(--success);
+  border:none;border-radius:6px;
+  color:#fff;
+  font-family:var(--sans);font-size:11px;font-weight:600;
+  cursor:pointer;white-space:nowrap;
+  transition:background .1s;
+}
+.export-all-btn:hover{background:#15803d;}
+.export-all-btn:disabled{opacity:.35;cursor:default;}
+
+.logout-btn{
+  padding:5px 10px;
+  border:1px solid rgba(255,255,255,0.10);
+  border-radius:6px;
+  background:transparent;
+  color:rgba(255,255,255,0.40);
+  font-family:var(--sans);font-size:11px;
+  cursor:pointer;transition:all .12s;
+}
+.logout-btn:hover{border-color:rgba(255,255,255,0.25);color:rgba(255,255,255,0.8);}
+
+/* ═══════════════════════════════════════════
+   TOOLBAR
+═══════════════════════════════════════════ */
+#toolbar{
+  min-height:40px;
+  background:var(--surface);
+  border-bottom:1px solid var(--border);
+  display:flex;align-items:center;
+  padding:0 12px;gap:6px;
+  flex-shrink:0;flex-wrap:wrap;
+  box-shadow:var(--shadow-sm);
+}
+.tb-sep{width:1px;height:18px;background:var(--border);margin:0 4px;}
+.tb-label-text{font-size:11px;color:var(--text3);white-space:nowrap;font-weight:500;}
+#label-chips{display:flex;gap:4px;flex-wrap:wrap;align-items:center;}
+.lchip{
+  display:flex;align-items:center;gap:5px;
+  padding:3px 10px 3px 6px;
+  border-radius:20px;
+  font-size:11px;font-weight:600;
+  border:1.5px solid var(--border);
+  cursor:pointer;transition:all .12s;
+  background:var(--surface2);
+  user-select:none;
+}
+.lchip:hover{border-color:var(--border2);background:var(--surface3);}
+.lchip.active{background:var(--surface);border-width:2px;}
+.lchip .lchip-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0;}
+.lchip .lchip-name{font-weight:600;}
+.lchip .lchip-key{
+  font-size:9px;color:var(--text3);
+  background:var(--surface3);
+  border-radius:3px;padding:0 3px;
+  margin-left:2px;font-family:var(--mono);
+}
+.lchip.active .lchip-key{color:var(--text2);}
+.tb-hint{
+  font-size:10px;color:var(--text3);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  margin-left:4px;
+}
+
+/* ═══════════════════════════════════════════
+   AI REVIEW BAR
+═══════════════════════════════════════════ */
+#ai-review-bar{
+  display:none;
+  background:linear-gradient(90deg,#150b40,#21136b);
+  border-bottom:2px solid rgba(139,92,246,0.5);
+  padding:8px 16px;align-items:center;gap:12px;flex-shrink:0;
+}
+#ai-review-bar.visible{display:flex;}
+.ai-review-info{color:#c4b5fd;font-size:12px;font-weight:600;}
+.ai-review-sub{color:rgba(167,139,250,0.7);font-size:11px;margin-top:2px;}
+.ai-review-actions{display:flex;gap:6px;margin-left:auto;align-items:center;}
+.ai-accept-all{
+  padding:6px 16px;
+  background:var(--success);border:none;border-radius:6px;
+  color:#fff;font-family:var(--sans);font-size:11px;font-weight:600;cursor:pointer;
+  transition:background .1s;
+}
+.ai-accept-all:hover{background:#15803d;}
+.ai-reject-all{
+  padding:6px 16px;
+  background:transparent;
+  border:1px solid rgba(109,40,217,0.5);
+  border-radius:6px;color:#a78bfa;
+  font-family:var(--sans);font-size:11px;cursor:pointer;
+  transition:all .1s;
+}
+.ai-reject-all:hover{background:rgba(109,40,217,0.2);}
+.ai-pending-count{
+  background:var(--ai);color:#fff;
+  font-size:10px;font-weight:700;
+  padding:2px 8px;border-radius:20px;
+}
+
+/* ═══════════════════════════════════════════
+   BATCH PROGRESS
+═══════════════════════════════════════════ */
+#batch-progress{
+  display:none;
+  background:var(--navy2);
+  border-bottom:1px solid rgba(255,255,255,0.06);
+  padding:7px 16px;align-items:center;gap:12px;flex-shrink:0;
+}
+#batch-progress.visible{display:flex;}
+.batch-prog-label{color:#a78bfa;font-size:11px;font-family:var(--mono);white-space:nowrap;}
+.batch-prog-track{flex:1;height:3px;background:rgba(255,255,255,0.08);border-radius:2px;overflow:hidden;}
+.batch-prog-fill{height:100%;background:linear-gradient(90deg,var(--ai),var(--ai-light));border-radius:2px;transition:width .3s ease;}
+.batch-cancel-btn{
+  padding:4px 12px;
+  border:1px solid rgba(109,40,217,0.4);
+  border-radius:5px;background:transparent;
+  color:#a78bfa;font-size:10px;cursor:pointer;
+  font-family:var(--sans);white-space:nowrap;
+  transition:all .1s;
+}
+.batch-cancel-btn:hover{background:rgba(109,40,217,0.2);}
+
+/* ═══════════════════════════════════════════
+   MAIN LAYOUT
+═══════════════════════════════════════════ */
+#main{flex:1;display:flex;overflow:hidden;}
+
+/* ═══════════════════════════════════════════
+   LEFT PANEL
+═══════════════════════════════════════════ */
+#left-panel{
+  width:200px;
+  background:var(--surface);
+  border-right:1px solid var(--border);
+  display:flex;flex-direction:column;
+  flex-shrink:0;overflow:hidden;
+}
+.panel-header{
+  padding:8px 12px;
+  border-bottom:1px solid var(--border);
+  font-size:10px;font-weight:700;
+  color:var(--text3);letter-spacing:.09em;text-transform:uppercase;
+  display:flex;align-items:center;justify-content:space-between;
+  background:var(--surface);
+  flex-shrink:0;
+}
+
+#label-list{
+  padding:6px;
+  display:flex;flex-direction:column;gap:2px;
+  overflow-y:auto;max-height:190px;
+}
+.label-item{
+  display:flex;align-items:center;gap:7px;
+  padding:6px 8px;border-radius:7px;
+  border:1.5px solid transparent;
+  cursor:pointer;transition:all .1s;font-size:12px;
+}
+.label-item:hover{background:var(--surface2);border-color:var(--border);}
+.label-item.selected{
+  background:color-mix(in srgb,var(--item-color,#1d6ef5) 7%,white);
+  border-color:color-mix(in srgb,var(--item-color,#1d6ef5) 30%,#e3e9f2);
+}
+.label-dot{width:9px;height:9px;border-radius:50%;flex-shrink:0;}
+.label-name{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600;}
+.label-count{
+  font-size:10px;color:var(--text3);
+  background:var(--surface3);
+  padding:1px 6px;border-radius:10px;
+  font-weight:500;
+}
+.label-key-badge{
+  font-size:9px;font-family:var(--mono);
+  background:var(--surface3);color:var(--text3);
+  border-radius:4px;padding:1px 4px;flex-shrink:0;
+}
+.label-del{
+  background:none;border:none;color:var(--text3);
+  cursor:pointer;font-size:13px;line-height:1;
+  padding:0 3px;border-radius:4px;
+  transition:all .1s;
+}
+.label-del:hover{color:var(--danger);background:rgba(229,57,53,0.08);}
+
+#add-label-row{
+  display:flex;gap:4px;
+  padding:6px 8px 8px;
+  border-top:1px solid var(--border);
+  flex-shrink:0;
+}
+#new-label-input{
+  flex:1;padding:6px 8px;
+  background:var(--surface2);
+  border:1px solid var(--border);border-radius:6px;
+  color:var(--text);font-family:var(--sans);font-size:11px;outline:none;
+  transition:border-color .15s,box-shadow .15s;
+}
+#new-label-input:focus{border-color:var(--blue);box-shadow:0 0 0 2px rgba(29,110,245,0.10);}
+#new-label-input::placeholder{color:var(--text3);}
+#add-label-btn{
+  padding:5px 10px;
+  background:var(--blue);border:none;border-radius:6px;
+  color:#fff;font-family:var(--sans);font-size:15px;cursor:pointer;font-weight:600;
+  transition:background .1s;
+}
+#add-label-btn:hover{background:var(--blue2);}
+
+#annotations-section{
+  flex:1;display:flex;flex-direction:column;
+  overflow:hidden;border-top:1px solid var(--border);
+}
+#annotations-list{
+  flex:1;overflow-y:auto;
+  padding:6px;
+  display:flex;flex-direction:column;gap:2px;
+}
+.ann-item{
+  display:flex;align-items:center;gap:6px;
+  padding:5px 8px;border-radius:7px;
+  border:1px solid transparent;
+  cursor:pointer;font-size:11px;transition:all .1s;
+}
+.ann-item:hover{background:var(--surface2);border-color:var(--border);}
+.ann-item.selected{background:#eef4ff;border-color:#c3d8f7;}
+.ann-item.ai-pending{background:#f5f0ff;border-color:#d8c8ff;}
+.ann-type-badge{
+  font-size:9px;padding:1px 5px;border-radius:4px;
+  background:var(--surface3);color:var(--text3);
+  text-transform:uppercase;font-weight:600;
+}
+.ann-type-badge.ai{background:#ede9fe;color:var(--ai);}
+.ann-del{
+  margin-left:auto;background:none;border:none;
+  color:var(--text3);cursor:pointer;font-size:13px;line-height:1;
+  border-radius:4px;padding:0 3px;transition:all .1s;
+}
+.ann-del:hover{color:var(--danger);background:rgba(229,57,53,0.08);}
+.ann-accept{
+  background:none;border:none;color:var(--success);
+  cursor:pointer;font-size:13px;line-height:1;
+  border-radius:4px;padding:0 3px;font-weight:700;
+  transition:background .1s;
+}
+.ann-accept:hover{background:rgba(22,163,74,0.10);}
+
+.empty-state{
+  padding:20px 12px;text-align:center;
+  color:var(--text3);font-size:11px;line-height:1.8;
+}
+.empty-state strong{color:var(--text2);display:block;margin-bottom:4px;font-size:12px;}
+
+/* ═══════════════════════════════════════════
+   CANVAS AREA
+═══════════════════════════════════════════ */
+#canvas-area{
+  flex:1;display:flex;align-items:center;justify-content:center;
+  background:var(--surface3);
+  overflow:hidden;position:relative;
+  background-image:
+    radial-gradient(circle at 1px 1px,var(--border) 1px,transparent 0);
+  background-size:20px 20px;
+}
+#drop-zone{
+  display:flex;flex-direction:column;align-items:center;
+  justify-content:center;gap:14px;
+  color:var(--text3);text-align:center;padding:48px;
+  pointer-events:none;
+}
+.drop-icon-wrap{
+  width:80px;height:80px;
+  border-radius:20px;
+  border:2px dashed var(--border2);
+  display:flex;align-items:center;justify-content:center;
+  font-size:32px;
+  background:rgba(255,255,255,0.8);
+  backdrop-filter:blur(4px);
+  transition:all .2s;
+}
+#drop-zone p{font-size:14px;line-height:1.7;}
+#drop-zone strong{color:var(--text2);}
+#drop-zone .hint{font-size:11px;color:var(--text3);}
+#canvas-wrapper{
+  position:relative;display:none;
+  box-shadow:0 8px 40px rgba(11,23,41,0.18),0 2px 8px rgba(11,23,41,0.10);
+  border-radius:4px;overflow:hidden;
+}
+#base-img{display:block;max-width:100%;max-height:100%;user-select:none;pointer-events:none;}
+#ann-canvas{position:absolute;top:0;left:0;width:100%;height:100%;cursor:crosshair;}
+#poly-hint{
+  display:none;
+  position:absolute;bottom:14px;left:50%;
+  transform:translateX(-50%);
+  background:var(--navy);color:#fff;
+  padding:6px 16px;border-radius:20px;
+  font-size:11px;white-space:nowrap;
+  font-family:var(--mono);
+  border:1px solid rgba(255,255,255,0.08);
+  pointer-events:none;z-index:10;
+  box-shadow:var(--shadow-md);
+}
+#ai-canvas-overlay{
+  display:none;position:absolute;inset:0;
+  background:rgba(11,23,41,0.60);
+  align-items:center;justify-content:center;
+  flex-direction:column;gap:14px;z-index:20;
+  backdrop-filter:blur(2px);
+}
+#ai-canvas-overlay.visible{display:flex;}
+.ai-spinner{
+  width:44px;height:44px;
+  border:3px solid rgba(139,92,246,0.25);
+  border-top-color:var(--ai-light);
+  border-radius:50%;animation:spin .8s linear infinite;
+}
+@keyframes spin{to{transform:rotate(360deg);}}
+.ai-spinner-text{color:#c4b5fd;font-size:12px;font-family:var(--mono);}
+
+/* ═══════════════════════════════════════════
+   TOAST
+═══════════════════════════════════════════ */
+#toast{
+  position:fixed;bottom:40px;left:50%;
+  transform:translateX(-50%) translateY(10px);
+  background:var(--navy);color:#fff;
+  padding:8px 18px;border-radius:20px;
+  font-size:12px;font-family:var(--mono);
+  border:1px solid rgba(255,255,255,0.08);
+  pointer-events:none;z-index:500;opacity:0;
+  transition:opacity .15s,transform .15s;
+  box-shadow:var(--shadow-lg);
+  white-space:nowrap;
+}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+
+/* ═══════════════════════════════════════════
+   RIGHT PANEL (IMAGE QUEUE)
+═══════════════════════════════════════════ */
+#queue-panel{
+  width:160px;
+  background:var(--surface);
+  border-left:1px solid var(--border);
+  display:flex;flex-direction:column;
+  flex-shrink:0;overflow:hidden;
+}
+#queue-nav{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:6px 8px;border-bottom:1px solid var(--border);gap:4px;
+  flex-shrink:0;
+}
+.queue-nav-btn{
+  padding:4px 9px;
+  border:1px solid var(--border);border-radius:5px;
+  background:var(--surface2);
+  color:var(--text2);font-size:12px;cursor:pointer;font-weight:600;
+  transition:all .1s;
+}
+.queue-nav-btn:hover{background:var(--surface3);border-color:var(--border2);}
+.queue-nav-btn:disabled{opacity:.3;cursor:default;}
+#queue-counter{font-size:10px;color:var(--text3);font-family:var(--mono);font-weight:500;}
+#queue-list{
+  flex:1;overflow-y:auto;
+  padding:6px;
+  display:flex;flex-direction:column;gap:5px;
+}
+.queue-thumb{
+  position:relative;
+  border:2px solid transparent;border-radius:8px;
+  cursor:pointer;overflow:hidden;
+  transition:all .15s;flex-shrink:0;
+  background:var(--surface3);
+}
+.queue-thumb:hover{border-color:var(--border2);transform:translateY(-1px);box-shadow:var(--shadow-sm);}
+.queue-thumb.active{border-color:var(--blue);box-shadow:0 0 0 1px rgba(29,110,245,0.2);}
+.queue-thumb.done{border-color:var(--success);}
+.queue-thumb.ai-done{border-color:var(--ai-light);}
+.queue-thumb img{width:100%;height:72px;object-fit:cover;display:block;border-radius:6px;}
+.queue-thumb-name{
+  font-size:9px;color:var(--text2);
+  padding:3px 5px;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  background:var(--surface);
+  font-weight:500;
+}
+.queue-thumb-badge{
+  position:absolute;top:4px;right:4px;
+  background:var(--success);color:#fff;
+  font-size:9px;font-weight:700;
+  padding:1px 5px;border-radius:8px;
+}
+.queue-thumb-badge.ai{background:var(--ai);}
+.queue-thumb-del{
+  position:absolute;top:4px;left:4px;
+  background:rgba(11,23,41,0.65);color:#fff;
+  font-size:11px;line-height:1;border:none;
+  border-radius:4px;cursor:pointer;padding:2px 5px;
+  display:none;transition:background .1s;
+}
+.queue-thumb:hover .queue-thumb-del{display:block;}
+.queue-thumb-del:hover{background:var(--danger);}
+
+/* ═══════════════════════════════════════════
+   STATUS BAR
+═══════════════════════════════════════════ */
+#statusbar{
+  height:26px;
+  background:var(--navy);
+  display:flex;align-items:center;
+  padding:0 14px;gap:14px;
+  flex-shrink:0;
+  font-size:10px;color:rgba(255,255,255,0.38);
+  font-family:var(--mono);
+  border-top:1px solid rgba(255,255,255,0.05);
+}
+#statusbar b{color:var(--accent);font-weight:600;}
+.stat-sep{width:1px;height:10px;background:rgba(255,255,255,0.08);}
+.gs-footer{margin-left:auto;color:rgba(255,255,255,0.18);font-size:10px;}
+
+/* ═══════════════════════════════════════════
+   SCROLLBARS
+═══════════════════════════════════════════ */
+::-webkit-scrollbar{width:4px;}
+::-webkit-scrollbar-track{background:transparent;}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:2px;}
+::-webkit-scrollbar-thumb:hover{background:var(--text3);}
+</style>
+</head>
+<body>
+
+<!-- ══ LOGIN ══ -->
+<div id="login-screen">
+  <div class="login-brand">
+    <div class="brand-logo">
+      <div class="brand-mark">GS</div>
+      <div class="brand-text">
+        <div class="name">GlobalSource</div>
+        <div class="sub">Romania</div>
+      </div>
+    </div>
+    <div class="brand-headline">Defect Annotation<br><span>Made Precise.</span></div>
+    <div class="brand-desc">AI-powered industrial defect labeling for computer vision training pipelines.</div>
+    <div class="brand-features">
+      <div class="brand-feature"><div class="brand-feature-dot"></div>Bounding box, polygon &amp; freehand tools</div>
+      <div class="brand-feature"><div class="brand-feature-dot"></div>Claude AI auto-labeling with batch support</div>
+      <div class="brand-feature"><div class="brand-feature-dot"></div>YOLO-format export for ML training</div>
+      <div class="brand-feature"><div class="brand-feature-dot"></div>Save &amp; resume projects (.gsproject)</div>
+    </div>
+    <div class="brand-footer" style="margin-top:48px;">© 2025 GlobalSource Romania · globalsource.ro</div>
+  </div>
+
+  <div class="login-form-panel">
+    <div class="login-card">
+      <div class="login-title">Welcome back</div>
+      <div class="login-sub">Sign in to access the annotation workspace.</div>
+      <div class="login-field">
+        <label>Username</label>
+        <input type="text" id="login-user" placeholder="Enter username" autocomplete="username">
+      </div>
+      <div class="login-field">
+        <label>Password</label>
+        <input type="password" id="login-pass" placeholder="••••••••" autocomplete="current-password">
+      </div>
+      <div id="login-error">Incorrect username or password.</div>
+      <button class="login-btn" onclick="doLogin()">Sign In</button>
+      <div class="login-footer">© 2025 GlobalSource Romania · Defect Annotation Tool v6</div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ APP ══ -->
+<div id="app">
+
+  <!-- TOP NAV -->
+  <div id="topnav">
+    <div class="nav-logo">
+      <div class="gs-mark">GS</div>
+      <div class="nav-logo-text">
+        <div class="name">GlobalSource</div>
+        <div class="tool">Annotation Tool v6</div>
+      </div>
+    </div>
+    <div class="nav-sep"></div>
+    <div id="project-name-wrap">
+      <input id="project-name" type="text" value="New Project" maxlength="40" spellcheck="false">
+      <span class="edit-icon" onclick="document.getElementById('project-name').focus()">✎</span>
+    </div>
+    <div class="nav-sep"></div>
+
+    <!-- Images -->
+    <button class="nav-upload-btn" onclick="document.getElementById('file-input').click()">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" width="12" height="12"><path d="M8 10V2M5 5l3-3 3 3M2 12v1a1 1 0 001 1h10a1 1 0 001-1v-1"/></svg>
+      Add Images
+    </button>
+    <input type="file" id="file-input" accept="image/*" multiple style="display:none">
+
+    <!-- Import classes -->
+    <button class="nav-tool-btn" onclick="document.getElementById('classes-file-input').click()" title="Import classes.txt">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" width="12" height="12"><path d="M3 8h10M8 3v10"/><rect x="1" y="1" width="14" height="14" rx="2"/></svg>
+      Import Classes
+    </button>
+    <input type="file" id="classes-file-input" accept=".txt,text/plain" style="display:none">
+
+    <div class="nav-sep"></div>
+
+    <!-- Save / Load project -->
+    <button class="save-btn" onclick="saveProject()" title="Save project to .gsproject file">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" width="12" height="12"><path d="M2 13h12V5l-3-3H2v11z"/><rect x="5" y="9" width="6" height="4" rx="0.5"/><rect x="4" y="2" width="6" height="3" rx="0.5"/></svg>
+      Save
+    </button>
+    <button class="load-btn" onclick="document.getElementById('load-project-input').click()" title="Load a saved .gsproject file">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" width="12" height="12"><path d="M2 3h5l2 2h5v8H2V3z"/></svg>
+      Load
+    </button>
+    <input type="file" id="load-project-input" accept=".gsproject,application/json" style="display:none">
+
+    <div class="nav-sep"></div>
+
+    <!-- Draw tools -->
+    <button class="nav-tool-btn active" id="btn-bbox" onclick="setTool('bbox')">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="2" width="12" height="12" rx="1.5"/></svg> Box [B]
+    </button>
+    <button class="nav-tool-btn" id="btn-polygon" onclick="setTool('polygon')">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><polygon points="8,2 14,7 11,14 5,14 2,7"/></svg> Polygon [P]
+    </button>
+    <button class="nav-tool-btn" id="btn-free" onclick="setTool('free')">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 13 C5 9 6 4 8 6 C10 8 12 3 14 6"/></svg> Free [F]
+    </button>
+    <div class="nav-sep"></div>
+    <button class="nav-tool-btn" onclick="undo()">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" width="12" height="12"><path d="M3 7H11a3 3 0 010 6H8M3 7l3-3M3 7l3 3"/></svg> Undo
+    </button>
+    <button class="nav-tool-btn" onclick="clearAll()">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" width="12" height="12"><path d="M3 3l10 10M13 3L3 13"/></svg> Clear
+    </button>
+    <div class="nav-sep"></div>
+
+    <!-- AI -->
+    <button class="ai-btn" id="ai-single-btn" onclick="autoLabelCurrent()" disabled>
+      <svg viewBox="0 0 16 16" fill="currentColor" width="11" height="11"><path d="M8 1l1.5 4.5L14 7l-4.5 1.5L8 13l-1.5-4.5L2 7l4.5-1.5z"/></svg>
+      Auto-Label
+    </button>
+    <button class="ai-batch-btn" id="ai-batch-btn" onclick="autoLabelBatch()" disabled>
+      <svg viewBox="0 0 16 16" fill="currentColor" width="11" height="11"><path d="M8 1l1.5 4.5L14 7l-4.5 1.5L8 13l-1.5-4.5L2 7l4.5-1.5zM13 1l.8 2.2L16 4l-2.2.8L13 7l-.8-2.2L10 4l2.2-.8z"/></svg>
+      Batch AI
+    </button>
+
+    <!-- Right: export + logout -->
+    <div class="nav-right">
+      <button class="export-btn" id="export-btn" onclick="exportCurrent()" disabled title="Export this image (YOLO format)">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" width="11" height="11" style="display:inline;vertical-align:middle;margin-right:3px"><path d="M8 2v8M5 7l3 3 3-3M2 12v1a1 1 0 001 1h10a1 1 0 001-1v-1"/></svg>Export
+      </button>
+      <button class="export-all-btn" id="export-all-btn" onclick="exportAll()" disabled title="Export all images (YOLO format)">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" width="11" height="11" style="display:inline;vertical-align:middle;margin-right:3px"><path d="M8 2v8M5 7l3 3 3-3M2 12v1a1 1 0 001 1h10a1 1 0 001-1v-1"/></svg>Export All
+      </button>
+      <div class="nav-sep"></div>
+      <button class="logout-btn" onclick="doLogout()">Sign out</button>
+    </div>
+  </div>
+
+  <!-- TOOLBAR: sticky label chips -->
+  <div id="toolbar">
+    <span class="tb-label-text">Active class:</span>
+    <div id="label-chips"></div>
+    <div class="tb-sep"></div>
+    <span class="tb-hint">Draw → label auto-applied &nbsp;·&nbsp; 1–9 switch class &nbsp;·&nbsp; B/P/F tool &nbsp;·&nbsp; Del remove &nbsp;·&nbsp; Ctrl+Z undo &nbsp;·&nbsp; ←→ navigate</span>
+  </div>
+
+  <!-- AI REVIEW BAR -->
+  <div id="ai-review-bar">
+    <svg viewBox="0 0 16 16" fill="#a78bfa" width="16" height="16"><path d="M8 1l1.5 4.5L14 7l-4.5 1.5L8 13l-1.5-4.5L2 7l4.5-1.5z"/></svg>
+    <div>
+      <div class="ai-review-info">AI suggestions ready — review before confirming</div>
+      <div class="ai-review-sub">Purple = AI suggestion &nbsp;·&nbsp; ✓ accept &nbsp;·&nbsp; ✕ reject</div>
+    </div>
+    <span class="ai-pending-count" id="ai-pending-count">0</span>
+    <div class="ai-review-actions">
+      <button class="ai-accept-all" onclick="acceptAllAI()">✓ Accept All</button>
+      <button class="ai-reject-all" onclick="rejectAllAI()">✕ Reject All</button>
+    </div>
+  </div>
+
+  <!-- BATCH PROGRESS -->
+  <div id="batch-progress">
+    <span class="batch-prog-label" id="batch-prog-label">Processing 0 / 0...</span>
+    <div class="batch-prog-track"><div class="batch-prog-fill" id="batch-prog-fill" style="width:0%"></div></div>
+    <button class="batch-cancel-btn" onclick="cancelBatch()">Cancel</button>
+  </div>
+
+  <!-- MAIN -->
+  <div id="main">
+
+    <!-- LEFT PANEL -->
+    <div id="left-panel">
+      <div class="panel-header">
+        <span>Labels</span>
+        <span id="lbl-count" style="color:var(--text2);font-weight:600;"></span>
+      </div>
+      <div id="label-list"></div>
+      <div id="add-label-row">
+        <input id="new-label-input" placeholder="New label..." maxlength="32">
+        <button id="add-label-btn" onclick="addLabel()">+</button>
+      </div>
+      <div id="annotations-section">
+        <div class="panel-header">
+          <span>Annotations</span>
+          <span id="ann-badge" style="color:var(--text2);font-weight:600;"></span>
+        </div>
+        <div id="annotations-list">
+          <div class="empty-state">
+            <strong>No annotations</strong>
+            Draw on the image to annotate, or use AI Auto-Label.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CANVAS -->
+    <div id="canvas-area"
+      ondragover="event.preventDefault();this.classList.add('drag-over')"
+      ondragleave="this.classList.remove('drag-over')"
+      ondrop="handleDrop(event);this.classList.remove('drag-over')">
+      <div id="drop-zone">
+        <div class="drop-icon-wrap">📂</div>
+        <p><strong>Drop images here</strong><br>or click <em>Add Images</em> above</p>
+        <p class="hint">JPG · PNG · WEBP · Select multiple files</p>
+      </div>
+      <div id="canvas-wrapper">
+        <img id="base-img" alt="">
+        <canvas id="ann-canvas"></canvas>
+        <div id="ai-canvas-overlay">
+          <div class="ai-spinner"></div>
+          <div class="ai-spinner-text" id="ai-spinner-text">AI is analyzing image...</div>
+        </div>
+      </div>
+      <div id="poly-hint">Click to add points &nbsp;·&nbsp; Enter or double-click to close &nbsp;·&nbsp; Esc to cancel</div>
+    </div>
+
+    <!-- RIGHT: image queue -->
+    <div id="queue-panel">
+      <div class="panel-header">
+        <span>Images</span>
+        <span id="queue-total" style="color:var(--text2);font-weight:600;"></span>
+      </div>
+      <div id="queue-nav">
+        <button class="queue-nav-btn" id="prev-btn" onclick="navigateTo(currentImgIdx-1)" disabled>&#8592;</button>
+        <span id="queue-counter">0 / 0</span>
+        <button class="queue-nav-btn" id="next-btn" onclick="navigateTo(currentImgIdx+1)" disabled>&#8594;</button>
+      </div>
+      <div id="queue-list">
+        <div style="padding:20px 8px;text-align:center;color:var(--text3);font-size:11px;line-height:1.7;">No images yet.<br>Click <strong>Add Images</strong>.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- STATUS BAR -->
+  <div id="statusbar">
+    <span>Tool: <b id="stat-tool">bbox</b></span>
+    <div class="stat-sep"></div>
+    <span>Class: <b id="stat-label">—</b></span>
+    <div class="stat-sep"></div>
+    <span>Annotations: <b id="stat-count">0</b></span>
+    <div class="stat-sep"></div>
+    <span id="stat-img" style="color:rgba(255,255,255,0.3)">No image loaded</span>
+    <span id="stat-coords" style="margin-left:auto;color:rgba(255,255,255,0.3)"></span>
+    <div class="stat-sep"></div>
+    <span class="gs-footer">GlobalSource · globalsource.ro</span>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div id="toast"></div>
+
+<style>
+/* Drag-over highlight */
+#canvas-area.drag-over{
+  outline:3px dashed var(--blue);
+  outline-offset:-3px;
+}
+#canvas-area.drag-over .drop-icon-wrap{
+  border-color:var(--blue);
+  background:rgba(29,110,245,0.08);
+}
+</style>
+
+<script>
+// ── CREDENTIALS ───────────────────────────────────────────────────────────
+const USERS={"admin":"globalsource2024","customer":"annotate123","demo":"demo"};
+
+// ── AUTH ──────────────────────────────────────────────────────────────────
+function doLogin(){
+  const u=document.getElementById('login-user').value.trim();
+  const p=document.getElementById('login-pass').value;
+  const err=document.getElementById('login-error');
+  if(USERS[u]&&USERS[u]===p){
+    document.getElementById('login-screen').style.display='none';
+    document.getElementById('app').style.display='flex';
+    resizeCanvas();err.style.display='none';
+  } else {err.style.display='block';document.getElementById('login-pass').value='';document.getElementById('login-pass').focus();}
+}
+function doLogout(){
+  document.getElementById('app').style.display='none';
+  document.getElementById('login-screen').style.display='flex';
+  document.getElementById('login-user').value='';
+  document.getElementById('login-pass').value='';
+}
+document.getElementById('login-pass').addEventListener('keydown',e=>{if(e.key==='Enter')doLogin();});
+document.getElementById('login-user').addEventListener('keydown',e=>{if(e.key==='Enter')document.getElementById('login-pass').focus();});
+
+// ── STATE ─────────────────────────────────────────────────────────────────
+const COLORS=['#1a5fb4','#e8a020','#c01c28','#26a269','#813d9c','#1c71d8','#e66100','#2190a4','#a51d2d','#865e3c'];
+const AI_COLOR='#7c3aed';
+
+let labels=[{name:'scratch',color:COLORS[0]},{name:'dent',color:COLORS[1]},{name:'crack',color:COLORS[2]}];
+let imageQueue=[];
+let currentImgIdx=-1;
+let annotations=[];
+let selLabelIdx=0,selAnnIdx=-1;
+let tool='bbox',isDrawing=false,drawStart=null,currentPoints=[];
+let imgNatW=0,imgNatH=0,imgDispW=0,imgDispH=0,imageLoaded=false;
+let batchCancelled=false;
+
+const canvas=document.getElementById('ann-canvas');
+const ctx=canvas.getContext('2d');
+const imgEl=document.getElementById('base-img');
+const wrapper=document.getElementById('canvas-wrapper');
+
+// ── TOAST ─────────────────────────────────────────────────────────────────
+let toastTimer=null;
+function showToast(msg,color){
+  const t=document.getElementById('toast');
+  t.textContent=msg;
+  t.style.borderColor=color||'rgba(255,255,255,0.08)';
+  t.style.background=color?`color-mix(in srgb,${color} 18%,#0b1729)`:'var(--navy)';
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(()=>t.classList.remove('show'),1400);
+}
+
+// ── LABELS ────────────────────────────────────────────────────────────────
+function renderLabels(){
+  const list=document.getElementById('label-list');
+  list.innerHTML='';
+  labels.forEach((l,i)=>{
+    const cnt=annotations.filter(a=>a.labelIdx===i&&!a.aiPending).length;
+    const div=document.createElement('div');
+    const isSel=i===selLabelIdx;
+    div.className='label-item'+(isSel?' selected':'');
+    div.style.setProperty('--item-color',l.color);
+    div.innerHTML=`<div class="label-dot" style="background:${l.color}"></div>
+      <span class="label-name" style="color:${l.color}">${l.name}</span>
+      <span class="label-count">${cnt}</span>
+      ${i<9?`<span class="label-key-badge">${i+1}</span>`:''}
+      <button class="label-del" onclick="deleteLabel(${i},event)">×</button>`;
+    div.onclick=()=>selectLabel(i);
+    list.appendChild(div);
+  });
+  document.getElementById('lbl-count').textContent=`(${labels.length})`;
+
+  const chips=document.getElementById('label-chips');
+  chips.innerHTML='';
+  labels.forEach((l,i)=>{
+    const isSel=i===selLabelIdx;
+    const chip=document.createElement('div');
+    chip.className='lchip'+(isSel?' active':'');
+    if(isSel){
+      chip.style.borderColor=l.color;
+      chip.style.boxShadow=`0 0 0 1px ${l.color}40`;
+    }
+    chip.innerHTML=`<div class="lchip-dot" style="background:${l.color}"></div>`
+      +`<span class="lchip-name" style="color:${l.color}">${l.name}</span>`
+      +(i<9?`<span class="lchip-key">${i+1}</span>`:'');
+    chip.onclick=()=>selectLabel(i);
+    chips.appendChild(chip);
+  });
+
+  const al=labels[selLabelIdx];
+  document.getElementById('stat-label').textContent=al?.name||'—';
+}
+
+function selectLabel(i){
+  selLabelIdx=i;
+  renderLabels();
+  if(labels[i]) showToast(`Class: ${labels[i].name}`,labels[i].color);
+}
+
+function addLabel(){
+  const input=document.getElementById('new-label-input');
+  const name=input.value.trim().toLowerCase().replace(/\s+/g,'_');
+  if(!name||labels.find(l=>l.name===name)){input.focus();return;}
+  labels.push({name,color:COLORS[labels.length%COLORS.length]});
+  input.value='';selLabelIdx=labels.length-1;
+  renderLabels();
+}
+
+function deleteLabel(i,e){
+  e.stopPropagation();
+  if(!confirm(`Delete label "${labels[i].name}"?`)) return;
+  imageQueue.forEach(img=>{
+    img.annotations=img.annotations.filter(a=>a.labelIdx!==i);
+    img.annotations.forEach(a=>{if(a.labelIdx>i)a.labelIdx--;});
+  });
+  labels.splice(i,1);
+  if(selLabelIdx>=labels.length) selLabelIdx=Math.max(0,labels.length-1);
+  if(currentImgIdx>=0) annotations=imageQueue[currentImgIdx].annotations;
+  renderLabels();renderAnnotationsList();redraw();renderQueue();updateAIButtons();
+}
+document.getElementById('new-label-input').addEventListener('keydown',e=>{if(e.key==='Enter')addLabel();});
+
+// ── TOOL ──────────────────────────────────────────────────────────────────
+function setTool(t){
+  tool=t;currentPoints=[];isDrawing=false;
+  ['bbox','polygon','free'].forEach(n=>document.getElementById('btn-'+n).classList.toggle('active',n===t));
+  document.getElementById('stat-tool').textContent=t;
+  document.getElementById('poly-hint').style.display=(t==='polygon'&&imageLoaded)?'block':'none';
+  redraw();
+}
+
+// ── KEYBOARD ──────────────────────────────────────────────────────────────
+document.addEventListener('keydown',e=>{
+  if(e.target.tagName==='INPUT'||e.target.tagName==='SELECT') return;
+  if(e.key==='b'||e.key==='B') setTool('bbox');
+  if(e.key==='p'||e.key==='P') setTool('polygon');
+  if(e.key==='f'||e.key==='F') setTool('free');
+  if((e.ctrlKey||e.metaKey)&&(e.key==='z'||e.key==='Z')){e.preventDefault();undo();}
+  if((e.ctrlKey||e.metaKey)&&(e.key==='s'||e.key==='S')){e.preventDefault();saveProject();}
+  if(e.key==='Escape'){currentPoints=[];isDrawing=false;redraw();}
+  if(e.key==='Enter'&&tool==='polygon'&&currentPoints.length>=3) finishPolygon();
+  if((e.key==='Delete'||e.key==='Backspace')&&selAnnIdx>=0) deleteAnnotation(selAnnIdx);
+  if(e.key==='ArrowRight') navigateTo(currentImgIdx+1);
+  if(e.key==='ArrowLeft')  navigateTo(currentImgIdx-1);
+  const num=parseInt(e.key);
+  if(num>=1&&num<=9&&num<=labels.length) selectLabel(num-1);
+});
+
+// ── IMAGE QUEUE ───────────────────────────────────────────────────────────
+document.getElementById('file-input').addEventListener('change',e=>{addFiles([...e.target.files]);e.target.value='';});
+function handleDrop(e){
+  e.preventDefault();
+  const files=[...e.dataTransfer.files].filter(f=>f.type.startsWith('image/'));
+  if(files.length) addFiles(files);
+}
+function addFiles(files){
+  let loaded=0;
+  files.forEach(file=>{
+    const reader=new FileReader();
+    reader.onload=ev=>{
+      const dataUrl=ev.target.result;
+      const img=new Image();
+      img.onload=()=>{
+        imageQueue.push({file,dataUrl,name:file.name,naturalW:img.naturalWidth,naturalH:img.naturalHeight,annotations:[]});
+        loaded++;
+        if(loaded===files.length){renderQueue();if(currentImgIdx===-1)navigateTo(0);updateAIButtons();}
+      };
+      img.src=dataUrl;
+    };
+    reader.readAsDataURL(file);
+  });
+}
+function navigateTo(idx){
+  if(idx<0||idx>=imageQueue.length) return;
+  currentPoints=[];isDrawing=false;selAnnIdx=-1;
+  currentImgIdx=idx;
+  const entry=imageQueue[idx];
+  annotations=entry.annotations;
+  imgNatW=entry.naturalW;imgNatH=entry.naturalH;
+  imgEl.src=entry.dataUrl;
+  imageLoaded=true;
+  document.getElementById('drop-zone').style.display='none';
+  wrapper.style.display='block';
+  document.getElementById('stat-img').textContent=`${entry.name} · ${imgNatW}×${imgNatH}`;
+  document.getElementById('export-btn').disabled=false;
+  document.getElementById('export-all-btn').disabled=false;
+  if(tool==='polygon') document.getElementById('poly-hint').style.display='block';
+  resizeCanvas();renderAnnotationsList();renderLabels();renderQueue();updateAIButtons();updateReviewBar();
+}
+function removeFromQueue(idx,e){
+  e.stopPropagation();
+  if(!confirm(`Remove "${imageQueue[idx].name}"?`)) return;
+  imageQueue.splice(idx,1);
+  if(imageQueue.length===0){
+    currentImgIdx=-1;annotations=[];imageLoaded=false;
+    wrapper.style.display='none';
+    document.getElementById('drop-zone').style.display='flex';
+    document.getElementById('export-btn').disabled=true;
+    document.getElementById('export-all-btn').disabled=true;
+    document.getElementById('stat-img').textContent='No image loaded';
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+  } else {navigateTo(Math.min(idx,imageQueue.length-1));}
+  renderQueue();updateAIButtons();
+}
+function renderQueue(){
+  const list=document.getElementById('queue-list');
+  const total=imageQueue.length;
+  document.getElementById('queue-total').textContent=total?`(${total})`:'';
+  document.getElementById('queue-counter').textContent=total?`${currentImgIdx+1} / ${total}`:'0 / 0';
+  document.getElementById('prev-btn').disabled=currentImgIdx<=0;
+  document.getElementById('next-btn').disabled=currentImgIdx>=total-1;
+  if(total===0){list.innerHTML='<div style="padding:20px 8px;text-align:center;color:var(--text3);font-size:11px;line-height:1.7;">No images yet.<br>Click <strong>Add Images</strong>.</div>';return;}
+  list.innerHTML='';
+  imageQueue.forEach((entry,i)=>{
+    const confirmed=entry.annotations.filter(a=>!a.aiPending);
+    const pending=entry.annotations.filter(a=>a.aiPending);
+    const isDone=confirmed.length>0,hasAI=pending.length>0;
+    const div=document.createElement('div');
+    div.className='queue-thumb'+(i===currentImgIdx?' active':hasAI?' ai-done':isDone?' done':'');
+    const bc=hasAI?pending.length:confirmed.length;
+    div.innerHTML=`<img src="${entry.dataUrl}" alt="${entry.name}">
+      <button class="queue-thumb-del" onclick="removeFromQueue(${i},event)">×</button>
+      ${bc>0?`<div class="queue-thumb-badge ${hasAI?'ai':''}">${bc}</div>`:''}
+      <div class="queue-thumb-name">${entry.name}</div>`;
+    div.onclick=()=>navigateTo(i);
+    list.appendChild(div);
+  });
+  const activeEl=list.children[currentImgIdx];
+  if(activeEl) activeEl.scrollIntoView({block:'nearest',behavior:'smooth'});
+}
+
+// ── RESIZE ────────────────────────────────────────────────────────────────
+function resizeCanvas(){
+  if(!imageLoaded) return;
+  const area=document.getElementById('canvas-area');
+  const maxW=area.clientWidth-40,maxH=area.clientHeight-40;
+  const ratio=Math.min(maxW/imgNatW,maxH/imgNatH,1);
+  imgDispW=Math.round(imgNatW*ratio);imgDispH=Math.round(imgNatH*ratio);
+  wrapper.style.width=imgDispW+'px';wrapper.style.height=imgDispH+'px';
+  imgEl.style.width=imgDispW+'px';imgEl.style.height=imgDispH+'px';
+  canvas.width=imgDispW;canvas.height=imgDispH;
+  redraw();
+}
+window.addEventListener('resize',resizeCanvas);
+
+// ── COORDS ────────────────────────────────────────────────────────────────
+function getXY(e){const r=canvas.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top};}
+function toNatural(x,y){return[Math.round(x/imgDispW*imgNatW),Math.round(y/imgDispH*imgNatH)];}
+
+// ── DRAWING ───────────────────────────────────────────────────────────────
+canvas.addEventListener('mousedown',e=>{
+  if(!imageLoaded||labels.length===0) return;
+  const{x,y}=getXY(e);
+  if(tool==='bbox'){isDrawing=true;drawStart={x,y};}
+  else if(tool==='polygon'){currentPoints.push({x,y});redraw();}
+  else if(tool==='free'){isDrawing=true;currentPoints=[{x,y}];}
+});
+canvas.addEventListener('mousemove',e=>{
+  const{x,y}=getXY(e);
+  const[nx,ny]=toNatural(x,y);
+  if(x>=0&&x<=imgDispW&&y>=0&&y<=imgDispH) document.getElementById('stat-coords').textContent=`x:${nx} y:${ny}`;
+  if(!isDrawing) return;
+  if(tool==='bbox'){
+    redraw();
+    const col=labels[selLabelIdx]?.color||COLORS[0];
+    ctx.strokeStyle=col;ctx.lineWidth=1.5;ctx.setLineDash([5,3]);
+    ctx.strokeRect(drawStart.x,drawStart.y,x-drawStart.x,y-drawStart.y);
+    ctx.setLineDash([]);ctx.fillStyle=col+'22';
+    ctx.fillRect(drawStart.x,drawStart.y,x-drawStart.x,y-drawStart.y);
+  } else if(tool==='free'){currentPoints.push({x,y});redraw();}
+});
+canvas.addEventListener('mouseup',e=>{
+  if(!isDrawing) return;
+  const{x,y}=getXY(e);
+  if(tool==='bbox'){
+    isDrawing=false;
+    const x1=Math.min(drawStart.x,x),y1=Math.min(drawStart.y,y);
+    const x2=Math.max(drawStart.x,x),y2=Math.max(drawStart.y,y);
+    if(Math.abs(x2-x1)<6||Math.abs(y2-y1)<6) return;
+    commitAnnotation({type:'bbox',points:[{x:x1,y:y1},{x:x2,y:y2}]});
+  } else if(tool==='free'){
+    isDrawing=false;
+    if(currentPoints.length<5){currentPoints=[];return;}
+    commitAnnotation({type:'free',points:[...currentPoints]});
+    currentPoints=[];
+  }
+});
+canvas.addEventListener('dblclick',()=>{if(tool==='polygon'&&currentPoints.length>=3)finishPolygon();});
+function finishPolygon(){
+  if(currentPoints.length<3) return;
+  commitAnnotation({type:'polygon',points:[...currentPoints]});
+  currentPoints=[];
+}
+
+// ── COMMIT annotation ──────────────────────────────────────────────────────
+function commitAnnotation(ann){
+  ann.labelIdx=selLabelIdx;
+  saveAnnotationWithNaturalCoords(ann);
+  annotations.push(ann);
+  renderAnnotationsList();renderLabels();redraw();renderQueue();updateAIButtons();
+  const col=labels[selLabelIdx]?.color;
+  showToast(`✓ ${labels[selLabelIdx]?.name||'?'} · ${ann.type}`,col);
+}
+function saveAnnotationWithNaturalCoords(ann){
+  ann.points.forEach(p=>{const[nx,ny]=toNatural(p.x,p.y);p.nx=nx;p.ny=ny;});
+  return ann;
+}
+
+// ── REDRAW ────────────────────────────────────────────────────────────────
+function redraw(){
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  annotations.forEach((ann,i)=>{
+    const isAI=ann.aiPending;
+    const color=isAI?AI_COLOR:(labels[ann.labelIdx]?.color||COLORS[0]);
+    const sel=i===selAnnIdx;
+    ctx.strokeStyle=color;ctx.lineWidth=isAI?2:sel?2.5:1.5;
+    ctx.setLineDash(isAI?[6,3]:[]);
+    ctx.fillStyle=color+(isAI?'20':sel?'33':'18');
+    if(ann.type==='bbox'){
+      const[p1,p2]=ann.points;
+      ctx.fillRect(p1.x,p1.y,p2.x-p1.x,p2.y-p1.y);
+      ctx.strokeRect(p1.x,p1.y,p2.x-p1.x,p2.y-p1.y);
+      ctx.setLineDash([]);
+      drawTag(isAI?`✦ ${labels[ann.labelIdx]?.name||'?'}`:(labels[ann.labelIdx]?.name||''),p1.x,p1.y,color);
+    } else {
+      ctx.beginPath();ctx.moveTo(ann.points[0].x,ann.points[0].y);
+      ann.points.slice(1).forEach(p=>ctx.lineTo(p.x,p.y));
+      ctx.closePath();ctx.fill();ctx.stroke();ctx.setLineDash([]);
+      const cx=ann.points.reduce((s,p)=>s+p.x,0)/ann.points.length;
+      const cy=ann.points.reduce((s,p)=>s+p.y,0)/ann.points.length;
+      drawTag(isAI?`✦ ${labels[ann.labelIdx]?.name||'?'}`:(labels[ann.labelIdx]?.name||''),cx,cy-12,color);
+    }
+  });
+  if(tool==='polygon'&&currentPoints.length>0){
+    const color=labels[selLabelIdx]?.color||COLORS[0];
+    ctx.strokeStyle=color;ctx.lineWidth=1.5;ctx.setLineDash([4,3]);
+    ctx.beginPath();ctx.moveTo(currentPoints[0].x,currentPoints[0].y);
+    currentPoints.slice(1).forEach(p=>ctx.lineTo(p.x,p.y));ctx.stroke();ctx.setLineDash([]);
+    currentPoints.forEach(p=>{
+      ctx.fillStyle=color;ctx.beginPath();ctx.arc(p.x,p.y,3.5,0,Math.PI*2);ctx.fill();
+      ctx.strokeStyle='white';ctx.lineWidth=.8;ctx.beginPath();ctx.arc(p.x,p.y,3.5,0,Math.PI*2);ctx.stroke();
+    });
+  }
+  if(tool==='free'&&currentPoints.length>1&&isDrawing){
+    const color=labels[selLabelIdx]?.color||COLORS[0];
+    ctx.strokeStyle=color;ctx.lineWidth=1.5;ctx.setLineDash([]);
+    ctx.beginPath();ctx.moveTo(currentPoints[0].x,currentPoints[0].y);
+    currentPoints.slice(1).forEach(p=>ctx.lineTo(p.x,p.y));ctx.stroke();
+  }
+}
+function drawTag(text,x,y,color){
+  if(!text) return;
+  ctx.font='500 11px Inter,-apple-system,sans-serif';
+  const w=ctx.measureText(text).width+10;
+  const ty=Math.max(y-20,2);
+  ctx.fillStyle=color;ctx.setLineDash([]);
+  if(ctx.roundRect)ctx.roundRect(x,ty,w,17,3);else ctx.rect(x,ty,w,17);
+  ctx.fill();ctx.fillStyle='#fff';ctx.fillText(text,x+5,ty+12);
+}
+
+// ── ANNOTATIONS LIST ──────────────────────────────────────────────────────
+function renderAnnotationsList(){
+  const list=document.getElementById('annotations-list');
+  const cnt=annotations.length;
+  document.getElementById('ann-badge').textContent=cnt?`(${cnt})`:'';
+  document.getElementById('stat-count').textContent=cnt;
+  if(cnt===0){list.innerHTML='<div class="empty-state"><strong>No annotations</strong>Draw manually or use AI Auto-Label.</div>';return;}
+  list.innerHTML='';
+  annotations.forEach((ann,i)=>{
+    const label=labels[ann.labelIdx];
+    const isAI=ann.aiPending;
+    const div=document.createElement('div');
+    div.className='ann-item'+(i===selAnnIdx?' selected':isAI?' ai-pending':'');
+    div.innerHTML=`<div class="label-dot" style="background:${isAI?AI_COLOR:label?.color||'#888'}"></div>
+      <span style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600;color:${isAI?AI_COLOR:label?.color||'#888'}">${label?.name||'?'}</span>
+      <span class="ann-type-badge ${isAI?'ai':''}">${isAI?'AI':ann.type}</span>
+      ${isAI?`<button class="ann-accept" onclick="acceptAnn(${i},event)" title="Accept">✓</button>`:''}
+      <button class="ann-del" onclick="deleteAnnotation(${i},event)">✕</button>`;
+    div.onclick=()=>{selAnnIdx=i;renderAnnotationsList();redraw();};
+    list.appendChild(div);
+  });
+}
+function deleteAnnotation(i,e){
+  if(e) e.stopPropagation();
+  annotations.splice(i,1);
+  if(selAnnIdx>=annotations.length) selAnnIdx=annotations.length-1;
+  renderAnnotationsList();renderLabels();redraw();renderQueue();updateReviewBar();
+}
+function acceptAnn(i,e){
+  if(e) e.stopPropagation();
+  annotations[i].aiPending=false;
+  renderAnnotationsList();renderLabels();redraw();renderQueue();updateReviewBar();
+}
+function clearAll(){
+  if(!annotations.length) return;
+  if(!confirm(`Clear all ${annotations.length} annotation(s)?`)) return;
+  annotations.length=0;selAnnIdx=-1;
+  renderAnnotationsList();renderLabels();redraw();renderQueue();updateReviewBar();
+}
+function undo(){
+  if(tool==='polygon'&&currentPoints.length>0){currentPoints.pop();redraw();return;}
+  if(annotations.length>0){annotations.pop();renderAnnotationsList();renderLabels();redraw();renderQueue();updateReviewBar();}
+}
+
+// ── AI REVIEW BAR ─────────────────────────────────────────────────────────
+function updateReviewBar(){
+  const pending=annotations.filter(a=>a.aiPending).length;
+  const bar=document.getElementById('ai-review-bar');
+  if(pending>0){bar.classList.add('visible');document.getElementById('ai-pending-count').textContent=pending;}
+  else bar.classList.remove('visible');
+}
+function acceptAllAI(){
+  annotations.forEach(a=>{if(a.aiPending)a.aiPending=false;});
+  renderAnnotationsList();renderLabels();redraw();renderQueue();updateReviewBar();
+}
+function rejectAllAI(){
+  annotations.splice(0,annotations.length,...annotations.filter(a=>!a.aiPending));
+  renderAnnotationsList();renderLabels();redraw();renderQueue();updateReviewBar();
+}
+function updateAIButtons(){
+  const hasImage=currentImgIdx>=0,hasLabels=labels.length>0,hasQueue=imageQueue.length>0;
+  document.getElementById('ai-single-btn').disabled=!(hasImage&&hasLabels);
+  document.getElementById('ai-batch-btn').disabled=!(hasQueue&&hasLabels);
+}
+
+// ── SAVE PROJECT ──────────────────────────────────────────────────────────
+function saveProject(){
+  const projectName=document.getElementById('project-name').value||'project';
+  const payload={
+    version:5,
+    tool:'GlobalSource Annotation Tool v6',
+    savedAt:new Date().toISOString(),
+    projectName,
+    labels,
+    currentImgIdx,
+    selLabelIdx,
+    images: imageQueue.map(entry=>({
+      name: entry.name,
+      naturalW: entry.naturalW,
+      naturalH: entry.naturalH,
+      dataUrl: entry.dataUrl,
+      annotations: entry.annotations.map(ann=>({
+        type: ann.type,
+        labelIdx: ann.labelIdx,
+        aiPending: ann.aiPending||false,
+        confidence: ann.confidence||null,
+        points: ann.points.map(p=>({x:p.x,y:p.y,nx:p.nx,ny:p.ny}))
+      }))
+    }))
+  };
+  const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'});
+  const fname=projectName.replace(/\s+/g,'_')+'_'+new Date().toISOString().slice(0,10)+'.gsproject';
+  downloadBlob(blob,fname);
+  showToast(`Project saved: ${fname}`,'#4ade80');
+}
+
+// ── LOAD PROJECT ──────────────────────────────────────────────────────────
+document.getElementById('load-project-input').addEventListener('change',e=>{
+  if(!e.target.files[0]) return;
+  const file=e.target.files[0];
+  e.target.value='';
+  const reader=new FileReader();
+  reader.onload=ev=>{
+    try{
+      const data=JSON.parse(ev.target.result);
+      if(!data.version||!data.images||!data.labels) throw new Error('Invalid project file');
+
+      if(imageQueue.length>0||annotations.length>0){
+        if(!confirm(`Loading a project will replace the current session.\n\nProject: "${data.projectName}"\nImages: ${data.images.length}\nSaved: ${data.savedAt?.slice(0,10)||'unknown'}\n\nContinue?`)) return;
+      }
+
+      imageQueue=[];currentImgIdx=-1;annotations=[];selAnnIdx=-1;
+      currentPoints=[];isDrawing=false;imageLoaded=false;
+
+      labels=data.labels;
+      selLabelIdx=data.selLabelIdx||0;
+      document.getElementById('project-name').value=data.projectName||'Loaded Project';
+
+      let loaded=0;
+      if(data.images.length===0){
+        finalizeLoad(data);
+        return;
+      }
+      data.images.forEach((imgData,i)=>{
+        const img=new Image();
+        img.onload=()=>{
+          imageQueue.push({
+            dataUrl: imgData.dataUrl,
+            name: imgData.name,
+            naturalW: imgData.naturalW||img.naturalWidth,
+            naturalH: imgData.naturalH||img.naturalHeight,
+            file: null,
+            annotations: imgData.annotations.map(ann=>({
+              type: ann.type,
+              labelIdx: ann.labelIdx,
+              aiPending: ann.aiPending||false,
+              confidence: ann.confidence||null,
+              points: ann.points.map(p=>({x:p.x,y:p.y,nx:p.nx,ny:p.ny}))
+            }))
+          });
+          loaded++;
+          if(loaded===data.images.length) finalizeLoad(data);
+        };
+        img.onerror=()=>{ loaded++; if(loaded===data.images.length) finalizeLoad(data); };
+        img.src=imgData.dataUrl;
+      });
+    } catch(err){
+      alert('Failed to load project file:\n'+err.message);
+    }
+  };
+  reader.readAsText(file);
+});
+
+function finalizeLoad(data){
+  renderLabels();
+  renderQueue();
+  updateAIButtons();
+  updateReviewBar();
+  const idx=Math.min(data.currentImgIdx||0,imageQueue.length-1);
+  if(imageQueue.length>0) navigateTo(Math.max(0,idx));
+  else{
+    wrapper.style.display='none';
+    document.getElementById('drop-zone').style.display='flex';
+    renderAnnotationsList();
+  }
+  showToast(`Loaded: ${data.projectName} (${imageQueue.length} images)`,'#60a5fa');
+}
+
+// ── AI AUTO-LABEL ─────────────────────────────────────────────────────────
+function buildLabelContext(){
+  const examples=[];
+  labels.forEach((lbl,li)=>{
+    let count=0;
+    for(const entry of imageQueue){
+      if(count>=2) break;
+      const matchAnns=entry.annotations.filter(a=>a.labelIdx===li&&!a.aiPending);
+      if(matchAnns.length>0){
+        const ann=matchAnns[0];
+        let desc='';
+        if(ann.type==='bbox'){const[p1,p2]=ann.points;desc=`bounding box at (${p1.nx},${p1.ny}) to (${p2.nx},${p2.ny}) on a ${entry.naturalW}x${entry.naturalH}px image`;}
+        else{desc=`polygon with ${ann.points.length} points on a ${entry.naturalW}x${entry.naturalH}px image`;}
+        examples.push(`Label "${lbl.name}": ${desc}`);
+        count++;
+      }
+    }
+  });
+  return examples;
+}
+async function autoLabelCurrent(){
+  if(currentImgIdx<0||labels.length===0) return;
+  const entry=imageQueue[currentImgIdx];
+  await runAIOnEntry(entry,true);
+  renderAnnotationsList();renderLabels();redraw();renderQueue();updateReviewBar();updateAIButtons();
+}
+async function runAIOnEntry(entry,showOverlay){
+  const overlay=document.getElementById('ai-canvas-overlay');
+  if(showOverlay){overlay.classList.add('visible');document.getElementById('ai-spinner-text').textContent='AI is analyzing image...';}
+  const btn=document.getElementById('ai-single-btn');
+  btn.disabled=true;btn.classList.add('running');
+  const labelList=labels.map(l=>l.name).join(', ');
+  const examples=buildLabelContext();
+  const contextStr=examples.length>0?`\n\nExamples of defects already labeled by the human annotator:\n${examples.join('\n')}`:'\n\nNo examples yet — use your best visual judgment based on the label names.';
+  const prompt=`You are an expert quality control AI for industrial defect detection. Analyze this product image carefully and identify ALL visible defects.
+
+Available defect labels: ${labelList}${contextStr}
+
+Image size: ${entry.naturalW} x ${entry.naturalH} pixels.
+
+For each defect found, output either:
+- A bounding box: use type "bbox" for roughly rectangular defects
+- A polygon: use type "polygon" for irregular shaped defects (6-10 points max)
+
+Respond ONLY with a valid JSON array. No markdown, no explanation, no backticks.
+Each item must have exactly these fields:
+- "label": one of [${labels.map(l=>'"'+l.name+'"').join(', ')}]
+- "type": "bbox" or "polygon"
+- "confidence": integer 0-100
+- For bbox: "x1","y1","x2","y2" (pixel coordinates, integers)
+- For polygon: "points": [[x,y],[x,y],...] (6-10 points, pixel coords, integers)
+
+If no defects found, return empty array: []
+Only return defects you are reasonably confident about (confidence > 40).`;
+  try{
+    const response=await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:2000,
+        messages:[{role:'user',content:[
+          {type:'image',source:{type:'base64',media_type:getMediaType(entry.name),data:entry.dataUrl.split(',')[1]}},
+          {type:'text',text:prompt}
+        ]}]
+      })
+    });
+    const data=await response.json();
+    const raw=data.content?.map(b=>b.text||'').join('')||'[]';
+    const results=JSON.parse(raw.replace(/```json|```/g,'').trim());
+    const area=document.getElementById('canvas-area');
+    const maxW=area.clientWidth-40,maxH=area.clientHeight-40;
+    const ratio=Math.min(maxW/entry.naturalW,maxH/entry.naturalH,1);
+    const dw=entry.naturalW*ratio,dh=entry.naturalH*ratio;
+    results.forEach(r=>{
+      const lIdx=labels.findIndex(l=>l.name===r.label);
+      if(lIdx===-1) return;
+      let ann;
+      if(r.type==='bbox'){
+        ann={type:'bbox',labelIdx:lIdx,aiPending:true,confidence:r.confidence,
+          points:[{x:r.x1/entry.naturalW*dw,y:r.y1/entry.naturalH*dh,nx:r.x1,ny:r.y1},
+                  {x:r.x2/entry.naturalW*dw,y:r.y2/entry.naturalH*dh,nx:r.x2,ny:r.y2}]};
+      } else {
+        const pts=(r.points||[]).map(([px,py])=>({x:px/entry.naturalW*dw,y:py/entry.naturalH*dh,nx:px,ny:py}));
+        if(pts.length<3) return;
+        ann={type:'polygon',labelIdx:lIdx,aiPending:true,confidence:r.confidence,points:pts};
+      }
+      entry.annotations.push(ann);
+    });
+    if(showOverlay) overlay.classList.remove('visible');
+    btn.disabled=false;btn.classList.remove('running');
+    return results.length;
+  } catch(err){
+    console.error('AI error:',err);
+    if(showOverlay) document.getElementById('ai-canvas-overlay').classList.remove('visible');
+    btn.disabled=false;btn.classList.remove('running');
+    return 0;
+  }
+}
+function getMediaType(filename){
+  const ext=filename.toLowerCase().split('.').pop();
+  if(ext==='png') return 'image/png';
+  if(ext==='webp') return 'image/webp';
+  return 'image/jpeg';
+}
+async function autoLabelBatch(){
+  const unlabeled=imageQueue.filter(e=>e.annotations.filter(a=>!a.aiPending).length===0);
+  if(unlabeled.length===0){alert('All images already have confirmed annotations.');return;}
+  if(!confirm(`AI will auto-label ${unlabeled.length} image(s). You will review all suggestions. Continue?`)) return;
+  batchCancelled=false;
+  const progBar=document.getElementById('batch-progress');
+  const progFill=document.getElementById('batch-prog-fill');
+  const progLabel=document.getElementById('batch-prog-label');
+  progBar.classList.add('visible');
+  document.getElementById('ai-batch-btn').disabled=true;
+  document.getElementById('ai-single-btn').disabled=true;
+  let processed=0;
+  for(const entry of unlabeled){
+    if(batchCancelled) break;
+    progLabel.textContent=`Processing ${processed+1} / ${unlabeled.length}: ${entry.name}`;
+    progFill.style.width=`${(processed/unlabeled.length)*100}%`;
+    await runAIOnEntry(entry,false);
+    processed++;
+    await new Promise(r=>setTimeout(r,300));
+  }
+  progFill.style.width='100%';
+  progLabel.textContent=batchCancelled?`Cancelled after ${processed} images.`:`Done! ${processed} images processed.`;
+  setTimeout(()=>{progBar.classList.remove('visible');},2000);
+  document.getElementById('ai-batch-btn').disabled=false;
+  updateAIButtons();
+  if(currentImgIdx>=0) annotations=imageQueue[currentImgIdx].annotations;
+  renderAnnotationsList();renderLabels();redraw();renderQueue();updateReviewBar();
+}
+function cancelBatch(){batchCancelled=true;}
+
+// ── EXPORT — YOLO FORMAT ──────────────────────────────────────────────────
+function annToYoloLine(ann,imgW,imgH){
+  let x1,y1,x2,y2;
+  if(ann.type==='bbox'){x1=ann.points[0].nx;y1=ann.points[0].ny;x2=ann.points[1].nx;y2=ann.points[1].ny;}
+  else{const xs=ann.points.map(p=>p.nx),ys=ann.points.map(p=>p.ny);x1=Math.min(...xs);y1=Math.min(...ys);x2=Math.max(...xs);y2=Math.max(...ys);}
+  const cx=(x1+x2)/2/imgW,cy=(y1+y2)/2/imgH,w=(x2-x1)/imgW,h=(y2-y1)/imgH;
+  return `${ann.labelIdx} ${cx.toFixed(7)} ${cy.toFixed(7)} ${w.toFixed(7)} ${h.toFixed(7)}`;
+}
+function buildAccumenTxt(entry){
+  const confirmed=entry.annotations.filter(a=>!a.aiPending);
+  if(confirmed.length===0) return '';
+  return confirmed.map(ann=>annToYoloLine(ann,entry.naturalW,entry.naturalH)).join('\n');
+}
+function buildClassesTxt(){return labels.map(l=>`${l.name},${l.color}`).join('\n');}
+function buildDataYaml(projectName){
+  return `# ${projectName} — GlobalSource Defect Detection Dataset\n# Generated by GlobalSource Annotation Tool v6 · globalsource.ro\n# Usage: yolo train data=data.yaml model=yolov8n.pt epochs=100\n\npath: ./${projectName.replace(/\s+/g,'_')}\ntrain: images/train\nval: images/val\n\nnc: ${labels.length}\nnames:\n${labels.map((l,i)=>`  ${i}: ${l.name}`).join('\n')}\n`;}
+
+function importClassesFromFile(file){
+  const reader=new FileReader();
+  reader.onload=ev=>{
+    const lines=ev.target.result.split('\n').map(l=>l.trim()).filter(l=>l&&!l.startsWith('#'));
+    if(!lines.length){alert('classes.txt appears empty.');return;}
+    const parsed=lines.map((line,i)=>{
+      const parts=line.split(',');
+      const name=parts[0].trim().toLowerCase().replace(/\s+/g,'_');
+      const color=(parts[1]&&parts[1].trim().match(/^#[0-9a-fA-F]{3,6}$/))?parts[1].trim():COLORS[i%COLORS.length];
+      return{name,color};
+    }).filter(l=>l.name);
+    if(!parsed.length){alert('No valid labels found.');return;}
+    if(labels.length>0&&!confirm(`Replace current ${labels.length} label(s) with ${parsed.length} from file?`)) return;
+    labels=parsed;selLabelIdx=0;
+    renderLabels();renderAnnotationsList();
+    showToast(`Loaded ${parsed.length} classes`,'#60a5fa');
+  };
+  reader.readAsText(file);
+}
+
+function renderAnnotatedImage(entry){
+  return new Promise(resolve=>{
+    const tempImg=new Image();
+    tempImg.onload=()=>{
+      const ec=document.createElement('canvas');
+      ec.width=entry.naturalW;ec.height=entry.naturalH;
+      const ex=ec.getContext('2d');
+      ex.drawImage(tempImg,0,0,entry.naturalW,entry.naturalH);
+      entry.annotations.filter(a=>!a.aiPending).forEach(ann=>{
+        const color=labels[ann.labelIdx]?.color||COLORS[0];
+        ex.strokeStyle=color;ex.lineWidth=Math.max(2,entry.naturalW/400);ex.fillStyle=color+'30';
+        if(ann.type==='bbox'){
+          const[p1,p2]=ann.points;
+          ex.fillRect(p1.nx,p1.ny,p2.nx-p1.nx,p2.ny-p1.ny);
+          ex.strokeRect(p1.nx,p1.ny,p2.nx-p1.nx,p2.ny-p1.ny);
+          const lname=labels[ann.labelIdx]?.name||'';
+          const fs=Math.max(14,entry.naturalW/80);
+          ex.font=`bold ${fs}px Inter,sans-serif`;
+          const lw=ex.measureText(lname).width+12;
+          ex.fillStyle=color;ex.fillRect(p1.nx,p1.ny-fs-6,lw,fs+8);
+          ex.fillStyle='#fff';ex.fillText(lname,p1.nx+6,p1.ny-6);
+        } else {
+          ex.beginPath();ex.moveTo(ann.points[0].nx,ann.points[0].ny);
+          ann.points.slice(1).forEach(p=>ex.lineTo(p.nx,p.ny));
+          ex.closePath();ex.fill();ex.stroke();
+          const cx=ann.points.reduce((s,p)=>s+p.nx,0)/ann.points.length;
+          const cy=ann.points.reduce((s,p)=>s+p.ny,0)/ann.points.length;
+          const lname=labels[ann.labelIdx]?.name||'';
+          const fs=Math.max(14,entry.naturalW/80);
+          ex.font=`bold ${fs}px Inter,sans-serif`;
+          const lw=ex.measureText(lname).width+12;
+          ex.fillStyle=color;ex.fillRect(cx-lw/2,cy-fs-6,lw,fs+8);
+          ex.fillStyle='#fff';ex.fillText(lname,cx-lw/2+6,cy-6);
+        }
+      });
+      ec.toBlob(blob=>resolve({blob,name:entry.name}),'image/png');
+    };
+    tempImg.src=entry.dataUrl;
+  });
+}
+function downloadBlob(blob,filename){
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);a.download=filename;a.click();
+}
+async function exportCurrent(){
+  if(currentImgIdx<0) return;
+  const entry=imageQueue[currentImgIdx];
+  const base=entry.name.replace(/\.[^.]+$/,'');
+  const confirmed=entry.annotations.filter(a=>!a.aiPending);
+  if(confirmed.length===0){alert('No confirmed annotations on this image yet.');return;}
+  downloadBlob(new Blob([buildAccumenTxt(entry)],{type:'text/plain'}),base+'.txt');
+  const{blob}=await renderAnnotatedImage(entry);
+  downloadBlob(blob,base+'_annotated.png');
+  showToast('Export complete','#1d6ef5');
+}
+async function exportAll(){
+  if(imageQueue.length===0) return;
+  const proj=(document.getElementById('project-name').value||'project').replace(/\s+/g,'_');
+  const labeled=imageQueue.filter(e=>e.annotations.filter(a=>!a.aiPending).length>0);
+  if(labeled.length===0){alert('No confirmed annotations found. Annotate some images first.');return;}
+  downloadBlob(new Blob([buildClassesTxt()],{type:'text/plain'}),'classes.txt');
+  await new Promise(r=>setTimeout(r,150));
+  downloadBlob(new Blob([buildDataYaml(proj)],{type:'text/yaml'}),'data.yaml');
+  await new Promise(r=>setTimeout(r,150));
+  for(const entry of labeled){
+    const base=entry.name.replace(/\.[^.]+$/,'');
+    downloadBlob(new Blob([buildAccumenTxt(entry)],{type:'text/plain'}),base+'.txt');
+    await new Promise(r=>setTimeout(r,100));
+  }
+  for(const entry of labeled){
+    const base=entry.name.replace(/\.[^.]+$/,'');
+    const{blob}=await renderAnnotatedImage(entry);
+    downloadBlob(blob,base+'_annotated.png');
+    await new Promise(r=>setTimeout(r,120));
+  }
+  alert(`Export complete!\n\n${labeled.length} label file(s) (.txt)\n${labeled.length} annotated image(s) (.png)\nclasses.txt\ndata.yaml\n\nPlace images + .txt files into:\n  ${proj}/images/train/\n  ${proj}/labels/train/`);
+}
+
+// ── INIT ──────────────────────────────────────────────────────────────────
+document.getElementById('classes-file-input').addEventListener('change',e=>{
+  if(e.target.files[0]) importClassesFromFile(e.target.files[0]);
+  e.target.value='';
+});
+document.getElementById('project-name').addEventListener('keydown',e=>{if(e.key==='Enter')e.target.blur();});
+renderLabels();renderAnnotationsList();renderQueue();updateAIButtons();
+</script>
+</body>
+</html>
